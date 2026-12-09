@@ -1,0 +1,29 @@
+@use 'tailwindcss';
+@use '@felfhenor/ui/styles/ff-fonts';
+@use '@felfhenor/ui/styles/ff-theme';
+@use '@felfhenor/ui/styles/ff-palette';
+@use '@felfhenor/ui/styles/ff-base';
+@use '@felfhenor/ui/styles/ff-ng-select';
+@use '@felfhenor/ui/styles/ff-input';
+
+@source '../node_modules/@felfhenor/ui';
+@source './app';
+
+// the library points at /ff/textures, which misses on GitHub Pages' /gameicons-font/ path; let the build bundle them
+:root {
+  --ff-texture-bg: url('../node_modules/@felfhenor/ui/assets/textures/texture-bg.png');
+  --ff-texture-button: url('../node_modules/@felfhenor/ui/assets/textures/texture-button.png');
+}
+
+// only the grid and the detail panel scroll
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+}
+
+// the icon font's glyphs sit on the baseline
+.game-icon {
+  display: block;
+  line-height: 1;
+}

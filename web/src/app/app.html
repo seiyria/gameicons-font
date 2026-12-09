@@ -1,0 +1,171 @@
+<header class="flex flex-wrap items-center gap-4 border-b border-base-300 px-4 py-2">
+  <h1 class="font-bold">Game Icons Font</h1>
+  <input
+    #searchBox
+    type="search"
+    class="input input-sm min-w-0 basis-80 grow"
+    placeholder="Search by name or meaning (sword, fire, spooky, sci-fi weapon)"
+    aria-label="Search"
+    autocomplete="off"
+    spellcheck="false"
+    [ngModel]="search.query()"
+    (ngModelChange)="setQuery($event)"
+    (focus)="search.warmUp()"
+  />
+  <ng-select
+    ffSelect
+    class="w-56"
+    bindLabel="label"
+    bindValue="value"
+    ariaLabel="Author"
+    [items]="authorOptions()"
+    [clearable]="false"
+    [ngModel]="search.author()"
+    (ngModelChange)="setAuthor($event)"
+  ></ng-select>
+  <a class="btn btn-neutral btn-sm" href="css/game-icons.css" target="_blank">Get the CSS</a>
+  <ff-button-external-link url="https://github.com/seiyria/gameicons-font" label="GitHub" text="GitHub" />
+</header>
+
+<div class="flex flex-wrap items-center gap-2 px-4 pt-2 pb-3 text-sm border-b border-base-300">
+  @if (search.data(); as data) {
+    <ff-badge-count [current]="search.results().length" [max]="data.icons.length" unit="icons" />
+  }
+  @switch (search.model()) {
+    @case ('ready') {
+      <span class="text-lighter">
+        Searching by name and meaning
+        @if (search.semanticPending()) {
+          <span class="loading loading-dots loading-xs align-middle"></span>
+        }
+      </span>
+    }
+    @case ('loading') {
+      <span class="text-lighter">Loading search by meaning</span>
+      <progress class="progress progress-primary w-24" [value]="search.modelProgress() * 100" max="100"></progress>
+    }
+    @case ('unavailable') {
+      <span class="text-warning" [title]="search.modelError() ?? ''">Search by meaning failed to load. Name search still works.</span>
+    }
+    @default {
+      <span class="text-lighter">
+        {{ search.vectors() === 'missing' ? 'Name search only' : 'Search by meaning loads when you search' }}
+      </span>
+    }
+  }
+  <span class="grow"></span>
+  <span class="text-lighter">
+    Use it: <code class="font-mono">&lt;i class="game-icon game-icon-anchor"&gt;&lt;/i&gt;</code>
+  </span>
+</div>
+
+<div class="flex min-h-0 grow">
+  <main #main class="min-w-0 grow overflow-auto p-4">
+    @if (search.error(); as err) {
+      <ff-alert color="error" role="alert">{{ err }}</ff-alert>
+    }
+    <div
+      #grid
+      class="grid gap-2"
+      style="grid-template-columns: repeat(auto-fill, minmax(112px, 1fr))"
+      [style.padding-top.px]="rows().before"
+      [style.padding-bottom.px]="rows().after"
+    >
+      @for (r of visible(); track r.icon.id) {
+        <div class="group relative">
+          <button
+            ffButton="ui-click"
+            type="button"
+            class="btn btn-neutral h-auto w-full flex-col gap-2 p-2"
+            [class.btn-active]="selected()?.icon?.id === r.icon.id"
+            [ffTooltip]="r.icon.id + ' by ' + r.icon.author"
+            [attr.aria-label]="r.icon.id"
+            (click)="open(r)"
+          >
+            <div class="flex h-16 w-full items-center justify-center bg-base-300">
+              <i class="game-icon game-icon-{{ r.icon.id }} text-5xl"></i>
+            </div>
+            <span class="w-full truncate text-xs font-normal">{{ r.icon.id }}</span>
+          </button>
+        </div>
+      }
+      @if (!search.results().length) {
+        <ff-blank-slate class="col-span-full">
+          @if (!search.data() && !search.error()) {
+            <span class="loading loading-spinner loading-lg"></span>
+          } @else if (search.semanticPending()) {
+            <span class="loading loading-dots"></span>
+          } @else {
+            No matches. Try other words.
+          }
+        </ff-blank-slate>
+      }
+    </div>
+
+    <footer class="pt-6 text-xs text-lighter">
+      Icons by the authors of
+      <a class="link" href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a>, under
+      <a class="link" href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>.
+      Please credit them, and please don't use this site as a CDN.
+      @if (search.data(); as data) {
+        Updated {{ data.builtAt.slice(0, 10) }}.
+      }
+    </footer>
+  </main>
+
+  @if (selected(); as r) {
+    <aside class="flex w-[420px] shrink-0 flex-col gap-4 overflow-auto border-l border-base-300 p-4">
+      <div class="flex justify-end">
+        <ff-button-close (click)="selected.set(null)" />
+      </div>
+
+      <div class="flex justify-center bg-base-300 p-6">
+        <i class="game-icon game-icon-{{ r.icon.id }} text-[10rem]"></i>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <h2 class="text-lg font-bold break-all">{{ r.icon.id }}</h2>
+        <span class="text-sm text-lighter">
+          by
+          <button ffButton="ui-click" type="button" class="link" (click)="setAuthor(r.icon.author)">{{ r.icon.author }}</button>
+        </span>
+      </div>
+
+      <div class="join w-full">
+        <input class="input input-sm join-item grow font-mono" readonly aria-label="CSS class" [value]="className(r)" />
+        <button ffButton="ui-click" type="button" class="btn btn-sm btn-neutral join-item" (click)="copy(r)">
+          {{ copied() ? 'Copied' : 'Copy' }}
+        </button>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <a class="btn btn-sm btn-primary" [href]="'svg/' + r.icon.id + '.svg'" [download]="r.icon.id + '.svg'">Download SVG</a>
+        <a class="btn btn-sm btn-neutral" [href]="'png/' + r.icon.id + '.png'" [download]="r.icon.id + '.png'">Download PNG</a>
+        <a class="btn btn-sm btn-neutral" [href]="'svg/' + r.icon.id + '.svg'" target="_blank">Open SVG</a>
+        <ff-button-external-link [url]="sourceUrl(r)" label="game-icons.net" text="game-icons.net" />
+      </div>
+
+      @if (search.vectors() !== 'missing') {
+        <h3 class="type-section-title">Looks Similar</h3>
+        @if (similar(); as list) {
+          <div class="grid grid-cols-6 gap-2">
+            @for (s of list; track s.icon.id) {
+              <button
+                ffButton="ui-click"
+                type="button"
+                class="btn btn-neutral btn-square h-auto aspect-square w-full"
+                [ffTooltip]="s.icon.id"
+                [attr.aria-label]="s.icon.id"
+                (click)="open(s)"
+              >
+                <i class="game-icon game-icon-{{ s.icon.id }} text-3xl"></i>
+              </button>
+            }
+          </div>
+        } @else {
+          <span class="loading loading-dots"></span>
+        }
+      }
+    </aside>
+  }
+</div>

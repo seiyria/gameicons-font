@@ -1,0 +1,42 @@
+{
+  "name": "gameicons-font-web",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve",
+    "build": "ng build"
+  },
+  "dependencies": {
+    "@angular/cdk": "^22.0.0",
+    "@angular/common": "^22.0.0",
+    "@angular/compiler": "^22.0.0",
+    "@angular/core": "^22.0.0",
+    "@angular/forms": "^22.3.2",
+    "@angular/platform-browser": "^22.0.0",
+    "@felfhenor/ui": "^0.4.12",
+    "@huggingface/transformers": "^4.3.2",
+    "@ng-icons/core": "^34.0.0",
+    "@ng-icons/tabler-icons": "^34.0.0",
+    "@ng-select/ng-select": "^23.11.0",
+    "@ngneat/hotkeys": "^4.1.0",
+    "@sweetalert2/ngx-sweetalert2": "^15.0.1",
+    "animejs": "^4.5.0",
+    "es-toolkit": "^1.53.2",
+    "ngxtension": "^7.3.1",
+    "rxjs": "~7.8.0",
+    "sweetalert2": "^11.26.26",
+    "tslib": "^2.8.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.0.0",
+    "@angular/cli": "^22.0.0",
+    "@angular/compiler-cli": "^22.0.0",
+    "@tailwindcss/postcss": "^4.3.0",
+    "daisyui": "^5.8.3",
+    "postcss": "^8.5.0",
+    "sass": "^1.109.0",
+    "tailwindcss": "^4.3.0",
+    "typescript": "~6.0.2"
+  }
+}

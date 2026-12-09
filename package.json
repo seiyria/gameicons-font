@@ -1,27 +1,41 @@
 {
   "name": "gameicons-font",
-  "version": "1.0.0",
-  "description": "An icon font distribution of the SVGs from http://game-icons.net",
+  "version": "2.0.0",
+  "private": true,
+  "description": "An icon font and searchable site for the SVGs from https://game-icons.net",
+  "type": "module",
   "scripts": {
-    "dev": "lite-server --config .bs-config.js",
-    "build:font": "node download-and-format-icons"
+    "postinstall": "npm ci --prefix web --no-audit --no-fund",
+    "build:icons": "node scripts/build-icons.ts",
+    "build:web": "npm run build --prefix web",
+    "build": "npm run build:icons && npm run build:web",
+    "dev": "npm start --prefix web"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/seiyria/gameicons-font.git"
   },
-  "engines": {
-    "node": "16"
-  },
   "author": "Kyle Kemp <kyle@seiyria.com>",
-  "bugs": {
-    "url": "https://github.com/seiyria/gameicons-font/issues"
+  "license": "CC-BY-3.0",
+  "engines": {
+    "node": ">=22.18"
   },
-  "homepage": "https://github.com/seiyria/gameicons-font#readme",
+  "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
+    "fflate": "^0.8.4",
+    "sharp": "^0.35.6",
+    "svg2ttf": "^6.1.0",
+    "svgicons2svgfont": "^16.0.0",
+    "ttf2eot": "^3.1.0",
+    "ttf2woff": "^3.0.0",
+    "wawoff2": "^2.0.1"
+  },
   "devDependencies": {
-    "node-fetch": "^2.6.7",
-    "svg-png-converter": "^0.0.9",
-    "unzipper": "^0.10.11",
-    "webfonts-generator": "^0.4.0"
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  },
+  "allowScripts": {
+    "onnxruntime-node": false,
+    "protobufjs": false
   }
 }

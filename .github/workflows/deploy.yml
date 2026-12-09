@@ -1,39 +1,50 @@
-# This workflow will do a clean installation of node dependencies, cache/restore them, build the source code and run tests across different versions of node
-# For more information see: https://help.github.com/actions/language-and-framework-guides/using-nodejs-with-github-actions
-
 name: Update Icons
 
-on: 
+on:
   workflow_dispatch:
-  
+  push:
+    branches: [master]
   schedule:
     - cron: '0 8 * * *'
 
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
 jobs:
   build:
-
     runs-on: ubuntu-latest
-
-    strategy:
-      matrix:
-        node-version: [12.16.1]
+    timeout-minutes: 60
 
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v4
 
-      - name: Use Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v2
+      - uses: actions/setup-node@v4
         with:
-          node-version: ${{ matrix.node-version }}
-          
-      - run: npm install
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            web/package-lock.json
 
-      - run: npm run build:font
+      # CLIP vectors are cached by SVG hash and the model is cached too, so a nightly run only embeds new icons
+      - uses: actions/cache@v4
+        with:
+          path: cache
+          key: clip-${{ github.run_id }}
+          restore-keys: clip-
+
+      - run: npm ci
+
+      - run: npm run build
 
       - name: Deploy
-        uses: crazy-max/ghaction-github-pages@v1
+        uses: peaceiris/actions-gh-pages@v4
         with:
-          target_branch: gh-pages
-          build_dir: ./test
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: ./web/dist/web/browser
+          force_orphan: true

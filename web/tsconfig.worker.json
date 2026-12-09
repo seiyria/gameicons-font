@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "lib": ["es2022", "webworker"], "types": [] },
+  "include": ["src/**/*.worker.ts", "src/app/shared.ts"]
+}
